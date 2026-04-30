@@ -27,7 +27,7 @@ def _create_zone(client: TestClient, headers: dict, **kwargs):
 
 def test_list_zones_requires_auth(client: TestClient):
     resp = client.get("/zones")
-    assert resp.status_code == 403
+    assert resp.status_code == 401
 
 
 def test_list_zones_empty(client: TestClient, regular_user):

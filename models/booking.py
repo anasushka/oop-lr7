@@ -2,10 +2,6 @@ from datetime import datetime
 from enum import Enum
 
 from pydantic import BaseModel, model_validator
-from sqlalchemy import Column, DateTime, Enum as SAEnum, Float, ForeignKey, Integer
-from sqlalchemy.orm import relationship
-
-from models.user import Base
 
 
 class RateType(str, Enum):
@@ -17,22 +13,6 @@ class RateType(str, Enum):
 class BookingStatus(str, Enum):
     ACTIVE = "active"
     CANCELLED = "cancelled"
-
-
-class BookingDB(Base):
-    __tablename__ = "bookings"
-
-    id = Column(Integer, primary_key=True, index=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    zone_id = Column(Integer, ForeignKey("zones.id"), nullable=False)
-    start_time = Column(DateTime, nullable=False)
-    end_time = Column(DateTime, nullable=False)
-    rate_type = Column(SAEnum(RateType), nullable=False)
-    total_cost = Column(Float, nullable=False)
-    status = Column(SAEnum(BookingStatus), default=BookingStatus.ACTIVE)
-    created_at = Column(DateTime, default=datetime.utcnow)
-
-    zone = relationship("ZoneDB", back_populates="bookings")
 
 
 class BookingCreate(BaseModel):

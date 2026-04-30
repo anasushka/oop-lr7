@@ -4,9 +4,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from clients.database import get_session
+from clients.orm import Base
 from clients.user_repository import UserRepository
 from main import app
-from models.user import Base
 from shared.security import hash_password
 
 TEST_DATABASE_URL = "sqlite:///./test.db"
@@ -16,8 +16,7 @@ TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engin
 
 
 def override_get_session():
-    import models.booking  # noqa: F401
-    import models.zone  # noqa: F401
+    import clients.orm  # noqa: F401 — registers all ORM tables
 
     Base.metadata.create_all(bind=engine)
     db = TestingSessionLocal()
@@ -32,8 +31,7 @@ app.dependency_overrides[get_session] = override_get_session
 
 @pytest.fixture(autouse=True)
 def clean_db():
-    import models.booking  # noqa: F401
-    import models.zone  # noqa: F401
+    import clients.orm  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
     yield
@@ -47,8 +45,7 @@ def client():
 
 @pytest.fixture
 def db():
-    import models.booking  # noqa: F401
-    import models.zone  # noqa: F401
+    import clients.orm  # noqa: F401
 
     Base.metadata.create_all(bind=engine)
     session = TestingSessionLocal()

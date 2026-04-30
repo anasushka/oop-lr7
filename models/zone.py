@@ -1,31 +1,12 @@
 from enum import Enum
 
 from pydantic import BaseModel, field_validator
-from sqlalchemy import Boolean, Column, Enum as SAEnum, Float, Integer, String
-from sqlalchemy.orm import relationship
-
-from models.user import Base
 
 
 class ZoneType(str, Enum):
     WORKSPACE = "workspace"
     MEETING_ROOM = "meeting_room"
     OFFICE = "office"
-
-
-class ZoneDB(Base):
-    __tablename__ = "zones"
-
-    id = Column(Integer, primary_key=True, index=True)
-    name = Column(String, nullable=False)
-    zone_type = Column(SAEnum(ZoneType), nullable=False)
-    capacity = Column(Integer, nullable=False)
-    hourly_rate = Column(Float, nullable=False)
-    daily_rate = Column(Float, nullable=False)
-    monthly_rate = Column(Float, nullable=False)
-    is_active = Column(Boolean, default=True)
-
-    bookings = relationship("BookingDB", back_populates="zone")
 
 
 class ZoneCreate(BaseModel):
@@ -77,3 +58,8 @@ class ZoneOut(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class OccupancyItem(BaseModel):
+    zone_id: int
+    zone_name: str
+    total_bookings: int
+    active_bookings: int

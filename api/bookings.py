@@ -1,13 +1,12 @@
 from typing import List
 
 from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
 
-from api.dependencies import get_current_user
-from clients.database import get_session
+from api.dependencies import get_booking_repo, get_current_user, get_zone_repo
 from controllers.booking_controller import BookingController
+from controllers.interfaces import AbstractBookingRepository, AbstractZoneRepository
 from models.booking import BookingCreate, BookingOut
-from models.user import UserDB
+from models.user import UserOut
 from shared.responses import ErrorResponse, SuccessResponse
 
 router = APIRouter()
@@ -20,11 +19,11 @@ _auth_responses = {
 
 @router.get("", response_model=SuccessResponse[List[BookingOut]], responses=_auth_responses)
 def list_my_bookings(
-    db: Session = Depends(get_session),
-    current_user: UserDB = Depends(get_current_user),
+    booking_repo: AbstractBookingRepository = Depends(get_booking_repo),
+    zone_repo: AbstractZoneRepository = Depends(get_zone_repo),
+    current_user: UserOut = Depends(get_current_user),
 ):
-    """List all bookings belonging to the current user."""
-    bookings = BookingController(db).list_user_bookings(current_user.id)
+    bookings = BookingController(booking_repo, zone_repo).list_user_bookings(current_user.id)
     return SuccessResponse(data=bookings)
 
 
@@ -40,11 +39,11 @@ def list_my_bookings(
 )
 def create_booking(
     data: BookingCreate,
-    db: Session = Depends(get_session),
-    current_user: UserDB = Depends(get_current_user),
+    booking_repo: AbstractBookingRepository = Depends(get_booking_repo),
+    zone_repo: AbstractZoneRepository = Depends(get_zone_repo),
+    current_user: UserOut = Depends(get_current_user),
 ):
-    """Book a zone for a specific time slot. Cost is calculated automatically from the chosen rate type."""
-    booking = BookingController(db).create_booking(current_user.id, data)
+    booking = BookingController(booking_repo, zone_repo).create_booking(current_user.id, data)
     return SuccessResponse(data=booking)
 
 
@@ -59,9 +58,11 @@ def create_booking(
 )
 def cancel_booking(
     booking_id: int,
-    db: Session = Depends(get_session),
-    current_user: UserDB = Depends(get_current_user),
+    booking_repo: AbstractBookingRepository = Depends(get_booking_repo),
+    zone_repo: AbstractZoneRepository = Depends(get_zone_repo),
+    current_user: UserOut = Depends(get_current_user),
 ):
-    """Cancel a booking. Users can only cancel their own bookings; admins can cancel any."""
-    booking = BookingController(db).cancel_booking(booking_id, current_user.id, current_user.is_admin)
+    booking = BookingController(booking_repo, zone_repo).cancel_booking(
+        booking_id, current_user.id, current_user.is_admin
+    )
     return SuccessResponse(data=booking)

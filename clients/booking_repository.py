@@ -1,13 +1,15 @@
 from datetime import datetime
 from typing import List, Optional
 
-from sqlalchemy import and_, or_
+from sqlalchemy import and_
 from sqlalchemy.orm import Session
 
-from models.booking import BookingDB, BookingStatus, RateType
+from clients.orm import BookingDB
+from controllers.interfaces import AbstractBookingRepository
+from models.booking import BookingStatus, RateType
 
 
-class BookingRepository:
+class BookingRepository(AbstractBookingRepository):
     def __init__(self, db: Session) -> None:
         self._db = db
 
@@ -17,21 +19,16 @@ class BookingRepository:
     def get_by_user(self, user_id: int) -> List[BookingDB]:
         return self._db.query(BookingDB).filter(BookingDB.user_id == user_id).all()
 
-    def has_overlap(self, zone_id: int, start: datetime, end: datetime, exclude_id: Optional[int] = None) -> bool:
-        """True if an active booking for zone_id overlaps [start, end)."""
-        query = (
+    def has_overlap(self, zone_id: int, start: datetime, end: datetime) -> bool:
+        return (
             self._db.query(BookingDB)
             .filter(
                 BookingDB.zone_id == zone_id,
                 BookingDB.status == BookingStatus.ACTIVE,
-                or_(
-                    and_(BookingDB.start_time < end, BookingDB.end_time > start),
-                ),
+                and_(BookingDB.start_time < end, BookingDB.end_time > start),
             )
-        )
-        if exclude_id:
-            query = query.filter(BookingDB.id != exclude_id)
-        return query.first() is not None
+            .first()
+        ) is not None
 
     def create(
         self,

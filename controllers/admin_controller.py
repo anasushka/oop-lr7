@@ -1,17 +1,13 @@
 from typing import List
 
-from sqlalchemy.orm import Session
-
-from clients.booking_repository import BookingRepository
-from clients.zone_repository import ZoneRepository
-from models.zone import ZoneCreate, ZoneOut
-from shared.responses import OccupancyItem
+from controllers.interfaces import AbstractBookingRepository, AbstractZoneRepository
+from models.zone import OccupancyItem, ZoneCreate, ZoneOut
 
 
 class AdminController:
-    def __init__(self, db: Session) -> None:
-        self._zones = ZoneRepository(db)
-        self._bookings = BookingRepository(db)
+    def __init__(self, zone_repo: AbstractZoneRepository, booking_repo: AbstractBookingRepository) -> None:
+        self._zones = zone_repo
+        self._bookings = booking_repo
 
     def add_zone(self, data: ZoneCreate) -> ZoneOut:
         zone = self._zones.create(data)

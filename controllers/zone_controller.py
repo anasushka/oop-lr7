@@ -1,15 +1,13 @@
 from typing import List, Optional
 
-from sqlalchemy.orm import Session
-
-from clients.zone_repository import ZoneRepository
+from controllers.interfaces import AbstractZoneRepository
 from models.zone import ZoneOut, ZoneType
 from shared.errors import NotFoundError
 
 
 class ZoneController:
-    def __init__(self, db: Session) -> None:
-        self._repo = ZoneRepository(db)
+    def __init__(self, zone_repo: AbstractZoneRepository) -> None:
+        self._repo = zone_repo
 
     def list_zones(self, zone_type: Optional[ZoneType] = None, min_capacity: Optional[int] = None) -> List[ZoneOut]:
         zones = self._repo.get_all(zone_type=zone_type, min_capacity=min_capacity)

@@ -1,14 +1,12 @@
-from sqlalchemy.orm import Session
-
-from clients.user_repository import UserRepository
+from controllers.interfaces import AbstractUserRepository
 from models.user import TokenOut, UserCreate, UserOut
 from shared.errors import ConflictError, UnauthorizedError
 from shared.security import create_access_token, hash_password, verify_password
 
 
 class AuthController:
-    def __init__(self, db: Session) -> None:
-        self._repo = UserRepository(db)
+    def __init__(self, user_repo: AbstractUserRepository) -> None:
+        self._repo = user_repo
 
     def register(self, data: UserCreate) -> UserOut:
         if self._repo.get_by_email(data.email):
@@ -28,3 +26,8 @@ class AuthController:
         token = create_access_token(subject=str(user.id), extra={"is_admin": user.is_admin})
         return TokenOut(access_token=token)
 
+    def get_user_by_id(self, user_id: int) -> UserOut:
+        user = self._repo.get_by_id(user_id)
+        if not user:
+            raise UnauthorizedError("User not found")
+        return UserOut.model_validate(user)

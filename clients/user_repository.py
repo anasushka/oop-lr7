@@ -2,10 +2,11 @@ from typing import Optional
 
 from sqlalchemy.orm import Session
 
-from models.user import UserDB
+from clients.orm import UserDB
+from controllers.interfaces import AbstractUserRepository
 
 
-class UserRepository:
+class UserRepository(AbstractUserRepository):
     def __init__(self, db: Session) -> None:
         self._db = db
 

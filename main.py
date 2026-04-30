@@ -1,12 +1,14 @@
 from contextlib import asynccontextmanager
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
+from fastapi.responses import JSONResponse
 
 from api import admin, auth, bookings, zones
 from clients.database import init_db
+from shared.errors import DomainError, UnauthorizedError
 
 
 @asynccontextmanager
@@ -39,9 +41,7 @@ def custom_openapi() -> dict[str, Any]:
         description=app.description,
         routes=app.routes,
     )
-    # FastAPI auto-generates securityScheme named "HTTPBearer" for routes
-    # that use HTTPBearer dependency. We keep that name so Swagger sends
-    # the token correctly on every request.
+ 
     schema.setdefault("components", {})
     schema["components"].setdefault("securitySchemes", {})
     schema["components"]["securitySchemes"]["HTTPBearer"] = {
@@ -54,7 +54,18 @@ def custom_openapi() -> dict[str, Any]:
     return schema
 
 
-app.openapi = custom_openapi  # type: ignore[method-assign]
+app.openapi = custom_openapi 
+
+
+@app.exception_handler(DomainError)
+async def domain_error_handler(_request: Request, exc: DomainError) -> JSONResponse:
+    headers = {"WWW-Authenticate": "Bearer"} if isinstance(exc, UnauthorizedError) else {}
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"detail": exc.detail},
+        headers=headers,
+    )
+
 
 app.add_middleware(
     CORSMiddleware,

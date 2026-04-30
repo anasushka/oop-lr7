@@ -1,12 +1,11 @@
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, Query
-from sqlalchemy.orm import Session
 
-from api.dependencies import get_current_user
-from clients.database import get_session
+from api.dependencies import get_current_user, get_zone_repo
+from controllers.interfaces import AbstractZoneRepository
 from controllers.zone_controller import ZoneController
-from models.user import UserDB
+from models.user import UserOut
 from models.zone import ZoneOut, ZoneType
 from shared.responses import ErrorResponse, SuccessResponse
 
@@ -22,11 +21,10 @@ _auth_responses = {
 def list_zones(
     zone_type: Optional[ZoneType] = Query(None),
     min_capacity: Optional[int] = Query(None, ge=1),
-    db: Session = Depends(get_session),
-    _: UserDB = Depends(get_current_user),
+    zone_repo: AbstractZoneRepository = Depends(get_zone_repo),
+    _: UserOut = Depends(get_current_user),
 ):
-    """List active zones. Optionally filter by type or minimum capacity."""
-    zones = ZoneController(db).list_zones(zone_type=zone_type, min_capacity=min_capacity)
+    zones = ZoneController(zone_repo).list_zones(zone_type=zone_type, min_capacity=min_capacity)
     return SuccessResponse(data=zones)
 
 
@@ -40,9 +38,8 @@ def list_zones(
 )
 def get_zone(
     zone_id: int,
-    db: Session = Depends(get_session),
-    _: UserDB = Depends(get_current_user),
+    zone_repo: AbstractZoneRepository = Depends(get_zone_repo),
+    _: UserOut = Depends(get_current_user),
 ):
-    """Get a single zone by ID."""
-    zone = ZoneController(db).get_zone(zone_id)
+    zone = ZoneController(zone_repo).get_zone(zone_id)
     return SuccessResponse(data=zone)

@@ -1,18 +1,15 @@
 from typing import List
 
-from sqlalchemy.orm import Session
-
-from clients.booking_repository import BookingRepository
-from clients.zone_repository import ZoneRepository
+from controllers.interfaces import AbstractBookingRepository, AbstractZoneRepository
 from models.booking import BookingCreate, BookingOut
 from shared.errors import ConflictError, ForbiddenError, NotFoundError
 from shared.pricing import calculate_cost
 
 
 class BookingController:
-    def __init__(self, db: Session) -> None:
-        self._bookings = BookingRepository(db)
-        self._zones = ZoneRepository(db)
+    def __init__(self, booking_repo: AbstractBookingRepository, zone_repo: AbstractZoneRepository) -> None:
+        self._bookings = booking_repo
+        self._zones = zone_repo
 
     def list_user_bookings(self, user_id: int) -> List[BookingOut]:
         return [BookingOut.model_validate(b) for b in self._bookings.get_by_user(user_id)]

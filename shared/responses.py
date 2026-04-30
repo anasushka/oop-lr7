@@ -13,10 +13,3 @@ class SuccessResponse(BaseModel, Generic[T]):
 class ErrorResponse(BaseModel):
     success: bool = False
     detail: str
-
-
-class OccupancyItem(BaseModel):
-    zone_id: int
-    zone_name: str
-    total_bookings: int
-    active_bookings: int

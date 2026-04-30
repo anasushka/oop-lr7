@@ -1,14 +1,13 @@
 from typing import List
 
 from fastapi import APIRouter, Depends
-from sqlalchemy.orm import Session
 
-from api.dependencies import get_admin_user
-from clients.database import get_session
+from api.dependencies import get_admin_user, get_booking_repo, get_zone_repo
 from controllers.admin_controller import AdminController
-from models.user import UserDB
-from models.zone import ZoneCreate, ZoneOut
-from shared.responses import ErrorResponse, OccupancyItem, SuccessResponse
+from controllers.interfaces import AbstractBookingRepository, AbstractZoneRepository
+from models.user import UserOut
+from models.zone import OccupancyItem, ZoneCreate, ZoneOut
+from shared.responses import ErrorResponse, SuccessResponse
 
 router = APIRouter()
 
@@ -26,19 +25,19 @@ _admin_responses = {
 )
 def add_zone(
     data: ZoneCreate,
-    db: Session = Depends(get_session),
-    _: UserDB = Depends(get_admin_user),
+    zone_repo: AbstractZoneRepository = Depends(get_zone_repo),
+    booking_repo: AbstractBookingRepository = Depends(get_booking_repo),
+    _: UserOut = Depends(get_admin_user),
 ):
-    """Add a new coworking zone. Requires an admin account (`is_admin: true` on registration)."""
-    zone = AdminController(db).add_zone(data)
+    zone = AdminController(zone_repo, booking_repo).add_zone(data)
     return SuccessResponse(data=zone)
 
 
 @router.get("/occupancy", response_model=SuccessResponse[List[OccupancyItem]], responses=_admin_responses)
 def get_occupancy(
-    db: Session = Depends(get_session),
-    _: UserDB = Depends(get_admin_user),
+    zone_repo: AbstractZoneRepository = Depends(get_zone_repo),
+    booking_repo: AbstractBookingRepository = Depends(get_booking_repo),
+    _: UserOut = Depends(get_admin_user),
 ):
-    """View total and active booking counts for every zone."""
-    occupancy = AdminController(db).get_occupancy()
+    occupancy = AdminController(zone_repo, booking_repo).get_occupancy()
     return SuccessResponse(data=occupancy)

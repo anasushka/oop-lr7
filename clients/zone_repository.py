@@ -2,15 +2,17 @@ from typing import List, Optional
 
 from sqlalchemy.orm import Session
 
-from models.zone import ZoneCreate, ZoneDB, ZoneType
+from clients.orm import ZoneDB
+from controllers.interfaces import AbstractZoneRepository
+from models.zone import ZoneCreate, ZoneType
 
 
-class ZoneRepository:
+class ZoneRepository(AbstractZoneRepository):
     def __init__(self, db: Session) -> None:
         self._db = db
 
     def get_all(self, zone_type: Optional[ZoneType] = None, min_capacity: Optional[int] = None) -> List[ZoneDB]:
-        query = self._db.query(ZoneDB).filter(ZoneDB.is_active == True)  # noqa: E712
+        query = self._db.query(ZoneDB).filter(ZoneDB.is_active == True) 
         if zone_type:
             query = query.filter(ZoneDB.zone_type == zone_type)
         if min_capacity:

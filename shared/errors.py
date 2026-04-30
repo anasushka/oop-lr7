@@ -1,30 +1,32 @@
-from fastapi import HTTPException, status
+class DomainError(Exception):
+    """Base class for all domain exceptions. Carries HTTP status for the api layer."""
+
+    def __init__(self, detail: str, status_code: int) -> None:
+        self.detail = detail
+        self.status_code = status_code
+        super().__init__(detail)
 
 
-class NotFoundError(HTTPException):
-    def __init__(self, detail: str = "Resource not found"):
-        super().__init__(status_code=status.HTTP_404_NOT_FOUND, detail=detail)
+class NotFoundError(DomainError):
+    def __init__(self, detail: str = "Resource not found") -> None:
+        super().__init__(detail, 404)
 
 
-class ConflictError(HTTPException):
-    def __init__(self, detail: str = "Resource conflict"):
-        super().__init__(status_code=status.HTTP_409_CONFLICT, detail=detail)
+class ConflictError(DomainError):
+    def __init__(self, detail: str = "Resource conflict") -> None:
+        super().__init__(detail, 409)
 
 
-class UnauthorizedError(HTTPException):
-    def __init__(self, detail: str = "Not authenticated"):
-        super().__init__(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=detail,
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+class UnauthorizedError(DomainError):
+    def __init__(self, detail: str = "Not authenticated") -> None:
+        super().__init__(detail, 401)
 
 
-class ForbiddenError(HTTPException):
-    def __init__(self, detail: str = "Not enough permissions"):
-        super().__init__(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+class ForbiddenError(DomainError):
+    def __init__(self, detail: str = "Not enough permissions") -> None:
+        super().__init__(detail, 403)
 
 
-class ValidationError(HTTPException):
-    def __init__(self, detail: str = "Validation failed"):
-        super().__init__(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=detail)
+class ValidationError(DomainError):
+    def __init__(self, detail: str = "Validation failed") -> None:
+        super().__init__(detail, 422)

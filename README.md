@@ -18,7 +18,7 @@ pip install -r requirements.txt
 ### Основной способ (из корня проекта)
 
 ```bash
-uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+uvicorn main:app --reload
 ```
 
 ### С указанием файла приложения
